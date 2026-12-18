@@ -187,11 +187,12 @@ test("a failed refresh yields no snapshot, so the shell keeps its last one", asy
 });
 
 // The widget renders the boundary in the machine's own timezone, so the clock
-// part is built with the same two-argument call the extension makes. The escapes
-// and the shape around it are asserted literally. `formatBoundaryClock`'s own
+// part is built with the same two-argument call the extension makes. The line is
+// plain text: GPUI drops the ESC byte and leaves `[33m` on screen, so the shape
+// is asserted literally with no escapes at all. `formatBoundaryClock`'s own
 // clock formatting is pinned to UTC in peak.test.ts.
 const expectedPeakWidget = (now: number): string =>
-	`\x1b[33mpeak\x1b[0m · 2× deepseek · until ${formatBoundaryClock(peakStateAt(now).until, now)}`;
+	`peak · 2× deepseek · until ${formatBoundaryClock(peakStateAt(now).until, now)}`;
 
 const latestWidget = (widgets: WidgetCall[]): WidgetCall | undefined => widgets.at(-1);
 
@@ -218,12 +219,13 @@ async function readySession(
 	return h;
 }
 
-test("a ready provider writes one peak widget line with the exact escapes", async (t) => {
+test("a ready provider writes one plain peak widget line, without color escapes", async (t) => {
 	const h = await readySession(t, PEAK_INSTANT);
 	const widget = latestWidget(h.widgets);
 	assert.equal(widget?.key, PEAK_WIDGET_KEY);
 	// The sync call writes exactly one line, and never an options argument.
 	assert.deepEqual(widget?.content, [expectedPeakWidget(PEAK_INSTANT)]);
+	assert.equal(widget?.content?.join("").includes("\x1b"), false, widget?.content?.join(""));
 	assert.deepEqual(widget?.options, []);
 	t.mock.timers.reset();
 });

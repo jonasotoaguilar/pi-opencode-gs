@@ -4,13 +4,16 @@ OpenCode Go subscription usage in [Gentle Shell](https://github.com/Gentleman-Pr
 `/gentle:usage` panel behind `alt+u`, the usage segment in the status bar, and the DeepSeek peak/off-peak
 pricing window OpenCode Go bills at double rate.
 
+Compatible with both Gentle Shell surfaces — the terminal and GPUI — because every string this package emits is
+plain text with no ANSI escapes.
+
 Gentle Shell ships built-in usage readers for Codex, Claude and NaN Cloud. This package registers OpenCode Go
 through the `gentle-pi:usage-source/v1` event, so the shell treats it exactly like a built-in provider and owns
 the refresh schedule.
 
 ## Requirements
 
-- Gentle Shell with a `usage-source` capable version
+- Gentle Shell with a `usage-source` capable version, on the terminal or the GPUI surface
 - Pi `>= 0.85`, Node `>= 22.19`
 - An `opencode-go` provider configured in Pi, with its API key stored as usual (`auth.json` or `OPENCODE_API_KEY`)
 
@@ -55,8 +58,9 @@ While a peak window runs, one line sits under the editor:
 peak · 2× deepseek · until 04:00
 ```
 
-`peak` is amber, the rest is normal foreground text, and `until` is the clock time the window ends in the machine's own timezone —
-`until Mon 01:00` when that instant falls on another local date. The line appears and disappears on its own at the
+The line is plain text with no color escapes, so it renders the same in a terminal and on GPUI, and `until` is the
+clock time the window ends in the machine's own timezone — `until Mon 01:00` when that instant falls on another
+local date. The line appears and disappears on its own at the
 boundary: the package arms one timer to the exact transition and never polls. Nothing is drawn in off-peak, and
 nothing is drawn until a refresh proves the `opencode-go` provider is logged in — the session model is irrelevant.
 
